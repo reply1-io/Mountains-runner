@@ -7,7 +7,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700;800&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&family=Oxanium:wght@500;700;800&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap">
 <style>
 /* Layout: full-bleed 3D view; glass instrument clusters pinned to the four corners, touch pedals on phones */
 :root{
@@ -316,6 +316,29 @@ body.touch.manual #shifter,body.touch.hover #hgate{display:none!important}
 #hgate .gcol button{position:relative;z-index:1;width:34px;height:26px;border:0;background:transparent;color:var(--neon-ink);font:800 15px var(--display);letter-spacing:0;writing-mode:horizontal-tb}
 #hgate .gneutral{position:absolute;left:22px;right:22px;top:50%;height:6px;margin-top:-3px;border-radius:3px;border:1px solid rgba(255,138,31,.5);background:rgba(255,138,31,.22);padding:0}
 #gknob{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffd2a4,#ff8a1f 60%,#8a3d05);box-shadow:0 0 12px #ff8a1f;pointer-events:none;transition:left .09s,top .09s;z-index:2}
+/* The Art of Touge look: pixel icons, VT323 lettering, VHS camcorder overlay */
+.pxicon{width:34px;height:34px;fill:currentColor;filter:drop-shadow(0 0 4px rgba(255,138,31,.8));writing-mode:horizontal-tb}
+.dbtn .pxicon,.pedal .pxicon{width:40px;height:40px}
+.neon.ico .pxicon{width:26px;height:26px}
+#bHand .jlbl{display:none}
+#bHand.jump .hico{display:none}
+#bHand.jump .jlbl{display:inline}
+body.touch .neon,body.touch .pills button,body.touch .rbtn,body.touch #timer,body.touch #boostBar span,body.touch #hgate .gcol button,#vhs{font-family:'VT323',var(--display),monospace!important;letter-spacing:.08em}
+body.touch .pills button{font-size:17px}
+body.touch .rbtn{font-size:18px}
+#timer b{font-family:'VT323',var(--display),monospace;font-size:30px;letter-spacing:.04em}
+#vhs{display:none;position:fixed;inset:0;pointer-events:none;z-index:5;color:#f4f1e6;font-size:26px;text-shadow:2px 0 rgba(255,40,40,.55),-2px 0 rgba(40,160,255,.55)}
+body.touch.playing #vhs{display:block}
+#vhs::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+#vhs::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.45) 100%)}
+#vhsRec{position:absolute;left:calc(var(--gl) + 196px);top:calc(var(--gt) + 46px)}
+#vhsRec i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#ff2d2d;margin-right:6px;animation:vhsblink 1s steps(2) infinite}
+#vhsDate{position:absolute;right:calc(var(--gr) + 4px);top:calc(var(--gt) + 96px)}
+@keyframes vhsblink{50%{opacity:0}}
+body.touch.playing #clockbox{display:none}
+#vhs{font-size:24px}
+@media (prefers-reduced-motion: reduce){#vhsRec i{animation:none}}
+body.touch #timer{top:calc(var(--gt) + 2px)}
 </style>
 </head>
 <body>
@@ -364,8 +387,8 @@ body.touch.manual #shifter,body.touch.hover #hgate{display:none!important}
     </div>
   </div>
   <div id="topLeft">
-    <button type="button" class="neon ico" id="tMenu2"><i>☰</i>Menu</button>
-    <button type="button" class="neon ico" id="tCam2"><i>◉</i>Camera</button>
+    <button type="button" class="neon ico" id="tMenu2" aria-label="Menu"><svg class="pxicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1h12v1H2zM1 2h1v12H1zM14 2h1v12h-1zM2 14h12v1H2zM4 4h8v2H4zM4 7h8v2H4zM4 10h8v2H4z" fill-rule="evenodd"/></svg></button>
+    <button type="button" class="neon ico" id="tCam2" aria-label="Camera"><svg class="pxicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2h3v2h-3zM2 4h12v1H2zM1 5h1v8H1zM14 5h1v8h-1zM2 13h12v1H2zM7 6h2v1H7zM6 7h1v1H6zM9 7h1v1H9zM5 8h1v2H5zM10 8h1v2h-1zM6 10h1v1H6zM9 10h1v1H9zM7 11h2v1H7z" fill-rule="evenodd"/></svg></button>
     <button type="button" class="neon" id="tSpawn">Spawn</button>
     <button type="button" class="neon" id="tMap">Map</button>
   </div>
@@ -401,13 +424,14 @@ body.touch.manual #shifter,body.touch.hover #hgate{display:none!important}
 
 <div id="rotate" hidden><div><i></i><b>Turn your phone sideways</b><p>Camp With a Friend plays best in landscape: steering on the left, pedals on the right.</p><button class="ghost" id="rotateOk" type="button">Play upright anyway</button></div></div>
 <div id="fade" hidden></div>
+<div id="vhs" aria-hidden="true"><span id="vhsRec"><i></i>REC <b id="vhsTc">0:00:00</b></span><span id="vhsDate"></span></div>
 <div id="touch" style="visibility:hidden">
-  <button class="dbtn" id="bL" aria-label="Steer left">◀</button>
-  <button class="dbtn" id="bR" aria-label="Steer right">▶</button>
+  <button class="dbtn" id="bL" aria-label="Steer left"><svg class="pxicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2h1v12h-1zM9 3h1v10H9zM8 4h1v8H8zM7 5h1v6H7zM6 6h1v4H6zM5 7h1v2H5z" fill-rule="evenodd"/></svg></button>
+  <button class="dbtn" id="bR" aria-label="Steer right"><svg class="pxicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2h1v12H5zM6 3h1v10H6zM7 4h1v8H7zM8 5h1v6H8zM9 6h1v4H9zM10 7h1v2h-1z" fill-rule="evenodd"/></svg></button>
   <button class="dbtn foot" id="bF" aria-label="Walk forward">▲</button>
   <button class="dbtn foot" id="bB" aria-label="Walk back">▼</button>
   <button class="rbtn" id="bDoor">USE</button>
-  <button class="rbtn" id="bHand">HAND</button>
+  <button class="rbtn" id="bHand" aria-label="Handbrake"><span class="hico"><svg class="pxicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h4v1H6zM5 4h1v1H5zM10 4h1v1h-1zM4 5h1v6H4zM11 5h1v6h-1zM5 11h1v1H5zM10 11h1v1h-1zM6 12h4v1H6zM2 4h1v1H2zM1 5h1v6H1zM2 11h1v1H2zM13 4h1v1h-1zM14 5h1v6h-1zM13 11h1v1h-1zM6 5h1v6H6zM7 5h2v1H7zM9 6h1v2H9zM7 8h2v1H7z" fill-rule="evenodd"/></svg></span><span class="jlbl">JUMP</span></button>
   <div class="shiftbtn" id="hgate" aria-label="Gear gate">
     <div class="gcol"><button type="button" data-g="1">1</button><button type="button" data-g="2">2</button></div>
     <div class="gcol"><button type="button" data-g="3">3</button><button type="button" data-g="4">4</button></div>
@@ -416,11 +440,11 @@ body.touch.manual #shifter,body.touch.hover #hgate{display:none!important}
     <i id="gknob"></i>
   </div>
   <div class="shiftbtn" id="shifter"><button type="button" id="bUp" aria-label="Shift up">▲</button><b id="shiftGear">1</b><button type="button" id="bDn" aria-label="Shift down">▼</button></div>
-  <button class="rbtn" id="bClutch">CLUTCH</button>
+  <button class="rbtn" id="bClutch" aria-label="Clutch"><svg class="pxicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h2v12H4zM10 2h2v12h-2zM1 7h3v2H1zM6 7h4v2H6zM12 7h3v2h-3z" fill-rule="evenodd"/></svg></button>
   <button class="rbtn fly" id="bRise">▲ UP</button>
   <button class="rbtn fly" id="bFall">▼ DOWN</button>
-  <button class="pedal" id="pBrake">BRAKE</button>
-  <button class="pedal" id="pGas">GAS</button>
+  <button class="pedal" id="pBrake" aria-label="Brake"><svg class="pxicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h4v1H6zM5 4h1v1H5zM10 4h1v1h-1zM4 5h1v6H4zM11 5h1v6h-1zM5 11h1v1H5zM10 11h1v1h-1zM6 12h4v1H6zM2 4h1v1H2zM1 5h1v6H1zM2 11h1v1H2zM13 4h1v1h-1zM14 5h1v6h-1zM13 11h1v1h-1zM7 5h2v4H7zM7 10h2v1H7z" fill-rule="evenodd"/></svg></button>
+  <button class="pedal" id="pGas" aria-label="Gas"><svg class="pxicon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h8v12H2zM4 4h4v3H4zM1 14h10v1H1zM11 3h1v2h-1zM10 5h2v1h-2zM12 6h1v6h-1zM11 12h1v1h-1z" fill-rule="evenodd"/></svg></button>
 </div>
 
 <div id="menu">
@@ -913,7 +937,7 @@ for (const r of RAMPS) {
   ch.trees.forEach(([x, y, z, s], i) => {
     dummy.position.set(x, y - 0.2, z); dummy.rotation.set(0, rand() * 6.28, 0); dummy.scale.set(s, s * (0.9 + rand() * 0.3), s); dummy.updateMatrix();
     trunks.setMatrixAt(i, dummy.matrix); f1.setMatrixAt(i, dummy.matrix); f2.setMatrixAt(i, dummy.matrix);
-    tmpCol.setHSL(0.30 + rand() * 0.06, 0.38 + rand() * 0.15, 0.22 + rand() * 0.1);
+    const fall = rand(); if (fall < 0.22) tmpCol.setHSL(0.02 + rand() * 0.09, 0.7 + rand() * 0.2, 0.38 + rand() * 0.12); else tmpCol.setHSL(0.30 + rand() * 0.06, 0.38 + rand() * 0.15, 0.22 + rand() * 0.1); // some autumn colour
     f1.setColorAt(i, tmpCol); tmpCol.offsetHSL(0, 0, 0.04); f2.setColorAt(i, tmpCol);
     addObs(x, z, 0.45 * s);
   });
@@ -3432,8 +3456,13 @@ function drawTach(v) {
   c.fillStyle = '#ffd2a4'; c.font = '800 34px Oxanium, sans-serif'; c.textAlign = 'left'; c.fillText(v.gear, cx + 70, cy - 26);
 }
 const fmtLap = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}.${String(Math.floor((t % 1) * 1000)).padStart(3, '0')}`;
+const vhsMonths = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function updateVhs() {
+  const t = Math.floor(runT); $('vhsTc').textContent = `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+  const d = new Date(); $('vhsDate').textContent = `${vhsMonths[d.getMonth()]} ${String(d.getDate()).padStart(2, ' ')} 1987  ${fmtTime(timeH)}`;
+}
 function updateHUD(dt) {
-  runT += dt; $('timerV').textContent = fmtLap(runT);
+  runT += dt; $('timerV').textContent = fmtLap(runT); updateVhs();
   if (isTouch && player.vehicle) {
     const v = player.vehicle;
     const ep = ENGINES[v.key] || ENGINES.ridgeback, rn = clamp((v.rpmS - 0.12) / 0.88, 0, 1);
@@ -3475,7 +3504,7 @@ function updateHUD(dt) {
   $('driveinfo').hidden = !v; $('footinfo').hidden = !!v;
   document.body.classList.toggle('onfoot', !v);
   if (!v) document.body.classList.remove('manual');
-  const hb = $('bHand'), hl = v ? 'HAND' : 'JUMP'; if (hb.textContent !== hl) { hb.textContent = hl; hb.classList.toggle('jump', !v); }
+  $('bHand').classList.toggle('jump', !v);
   if (v) {
     $('vehName').textContent = v.s.name;
     $('surface').textContent = SURF[v.surf].name + (v.slip ? ' · slipping' : '');
@@ -3605,8 +3634,8 @@ $('play').addEventListener('click', () => {
   }
   resume();
 });
-function pause() { state = 'pause'; $('menu').hidden = false; $('hud').classList.add('off'); $('play').textContent = 'Resume'; $('touch').style.visibility = 'hidden'; }
-function resume() { state = 'play'; $('menu').hidden = true; $('hud').classList.remove('off'); $('touch').style.visibility = ''; updateModesUI(); }
+function pause() { document.body.classList.remove('playing'); state = 'pause'; $('menu').hidden = false; $('hud').classList.add('off'); $('play').textContent = 'Resume'; $('touch').style.visibility = 'hidden'; }
+function resume() { document.body.classList.add('playing'); state = 'play'; $('menu').hidden = true; $('hud').classList.remove('off'); $('touch').style.visibility = ''; updateModesUI(); }
 
 /* ------------------------------------------------------------------ loop */
 function resize() {
